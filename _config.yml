@@ -1,11 +1,21 @@
 # Site
 name: 'دانجو'
-description: 'جوینده دانش باش با دانجو | آموزش ابتدایی | معلم خصوصی | معلم نمونه | کتاب آموزشی'
+title: 'دانجو'
+tagline: 'آموزش ویدئویی دروس ابتدایی پنجم و ششم'
+description: 'دانجو (جوینده دانش)؛ مرجع رایگان آموزش ویدئویی ریاضی، علوم، فارسی، مطالعات اجتماعی و هدیه‌های آسمان پایه پنجم و ششم ابتدایی همراه با حل تمرین و نکات امتحانی.'
 logo: 'assets/images/logo.png'
 favicon: 'assets/images/logo.png'
-baseurl: '/'
+baseurl: "/"
 url: "https://danjoo.ir"
 avatar: 'assets/images/logo.png'
+lang: fa_IR
+author: 'مهتاب خمیس آبادی'
+social:
+  name: 'دانجو'
+  links:
+    - https://aparat.com/danjoo.ir
+    - https://instagram.com/danjoo.ir
+    - https://t.me/danjoo_ir
 #disqus: ''
 email: ''
 
@@ -27,12 +37,14 @@ defaults:
       path: "_posts"
     values:
       layout: post
+      author: 'مهتاب خمیس آبادی'
       
   # all pages
   - scope:
       path: "_pages"
     values:
       layout: page
+      image: /assets/images/logo.png
       
       
 # Syntax

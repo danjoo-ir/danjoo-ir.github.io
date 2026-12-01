@@ -1,10 +1,105 @@
 ---
 layout: default
 ---
+{% assign grade_url = "" %}
+{% assign grade_name = "" %}
+{% if page.path contains "/riazi/panjom/" %}
+  {% assign grade_url = "/riazi/panjom" %}
+  {% assign grade_name = "ریاضی پنجم" %}
+{% elsif page.path contains "/riazi/sheshom/" %}
+  {% assign grade_url = "/riazi/sheshom" %}
+  {% assign grade_name = "ریاضی ششم" %}
+{% elsif page.path contains "/oloom/panjom/" %}
+  {% assign grade_url = "/oloom/panjom" %}
+  {% assign grade_name = "علوم پنجم" %}
+{% elsif page.path contains "/oloom/sheshom/" %}
+  {% assign grade_url = "/oloom/sheshom" %}
+  {% assign grade_name = "علوم ششم" %}
+{% elsif page.path contains "/farsi/panjom/" %}
+  {% assign grade_url = "/farsi/panjom" %}
+  {% assign grade_name = "فارسی پنجم" %}
+{% elsif page.path contains "/farsi/sheshom/" %}
+  {% assign grade_url = "/farsi/sheshom" %}
+  {% assign grade_name = "فارسی ششم" %}
+{% elsif page.path contains "/motaleat/panjom/" %}
+  {% assign grade_url = "/motaleat/panjom" %}
+  {% assign grade_name = "مطالعات اجتماعی پنجم" %}
+{% elsif page.path contains "/motaleat/sheshom/" %}
+  {% assign grade_url = "/motaleat/sheshom" %}
+  {% assign grade_name = "مطالعات اجتماعی ششم" %}
+{% endif %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "خانه",
+      "item": {{ "/" | absolute_url | jsonify }}
+    }{% if grade_url != "" %},
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ grade_name | jsonify }},
+      "item": {{ grade_url | absolute_url | jsonify }}
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": {{ page.title | jsonify }},
+      "item": {{ page.url | absolute_url | jsonify }}
+    }{% else %},
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ page.title | jsonify }},
+      "item": {{ page.url | absolute_url | jsonify }}
+    }{% endif %}
+  ]
+}
+</script>
+
+{% if page.aparat %}
+{% assign video_desc = page.description | default: page.content | strip_html | strip_newlines | truncate: 160 %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": {{ page.title | jsonify }},
+  "description": {{ video_desc | jsonify }},
+  {% if page.image %}"thumbnailUrl": {{ page.image | absolute_url | jsonify }},{% endif %}
+  "uploadDate": {{ page.date | date_to_xmlschema | jsonify }},
+  "embedUrl": "https://www.aparat.com/video/video/embed/videohash/{{ page.aparat }}/vt/frame",
+  "contentUrl": "https://www.aparat.com/v/{{ page.aparat }}",
+  "inLanguage": "fa",
+  "publisher": {
+    "@type": "Organization",
+    "name": {{ site.name | jsonify }},
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ site.logo | absolute_url | jsonify }}
+    }
+  }
+}
+</script>
+{% endif %}
+
 <section class="bg-gray200 pt-5 pb-5">
     <div class="container-xl">
         <div class="row justify-content-center">
             <div class="col-md-8">
+                <nav aria-label="مسیر راهنما" style="direction: rtl; text-align: right;">
+                    <ol class="breadcrumb bg-white mb-3">
+                        <li class="breadcrumb-item"><a href="/">خانه</a></li>
+                        {% if grade_url != "" %}
+                        <li class="breadcrumb-item"><a href="{{ grade_url }}">{{ grade_name }}</a></li>
+                        {% endif %}
+                        <li class="breadcrumb-item active" aria-current="page">{{ page.title }}</li>
+                    </ol>
+                </nav>
                 <article class="card">
                     <div class="card-body" style="direction: rtl;text-align: right;">
                         <h1 class="display-4">
@@ -17,15 +112,39 @@ layout: default
                             </script>
                         </p>
                         <p>
-                            <a target="_blank" href="https://aparat.com/v/{{page.aparat}}" class="btn btn-gray d-block font-weight-bold">
-                                نمایش ویدئو در آپارات <i class="fas fa-external-link-alt"></i></a>
+                            <a target="_blank" rel="noopener noreferrer" href="https://aparat.com/v/{{page.aparat}}" class="btn btn-gray d-block font-weight-bold">
+                                نمایش ویدئو در آپارات <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
                         </p>
                         {% endif %}
+                        {% if page.categories.size > 0 %}
+                        <div class="mt-3">
                         {% for category in page.categories %}
-                        <span class="btn btn-sm btn-primary mt-2">
+                        <a href="{{ site.baseurl }}/categories.html#{{ category | downcase }}" class="btn btn-sm btn-primary mt-2">
                             #{{ category | downcase }}
-                        </span>
+                        </a>
                         {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% assign related_cat = page.categories.last %}
+                        {% if related_cat %}
+                        {% assign related_posts = site.categories[related_cat] %}
+                        {% if related_posts.size > 1 %}
+                        <hr class="mt-4 mb-3">
+                        <h2 class="h5 font-weight-bold mb-3">درس‌های مرتبط</h2>
+                        <ul class="list-unstyled mb-0">
+                            {% assign shown = 0 %}
+                            {% for rpost in related_posts %}
+                                {% if rpost.url != page.url and shown < 5 %}
+                                <li class="mb-2">
+                                    <a href="{{ rpost.url }}">{{ rpost.title }}</a>
+                                </li>
+                                {% assign shown = shown | plus: 1 %}
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endif %}
                     </div>
                 </article>
             </div>
